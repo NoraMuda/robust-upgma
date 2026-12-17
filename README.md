@@ -67,7 +67,7 @@ python simulation.py      # 17,100 simulated data sets (Tables 4-6, Figs 1-2)
 python development.py --round 1 && python development.py --round 2   # development study (Table S5)
 python benchmarks.py      # FCPS and real data (Table 8, Figs 3-4)
 python null_structure.py  # data without cluster structure (Table 7)
-python analysis.py        # all tables and figures -> results/python/tables, results/python/figures
+python analysis.py        # all tables (incl. Supplementary S1-S6) and figures -> results/python/tables, results/python/figures
 ```
 
 or simply `bash run_all.sh`. The full simulation takes a few hours on 4 cores
