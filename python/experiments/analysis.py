@@ -160,6 +160,41 @@ def simulation():
     plt.close(fig)
 
 
+def paired_by_condition():
+    """Supplementary Table S6: paired differences for each of the 171 simulation conditions."""
+    d = load_sim()
+    keys = ["structure", "separation", "corruption", "level"]
+    w = d.pivot_table(index=keys + ["rep"], columns="method", values="ari").reset_index()
+    out = w.groupby(keys)["R-UPGMA"].agg(n="size", rupgma_mean_ari="mean",
+                                         rupgma_fail_pct=lambda s: 100 * (s < .5).mean())
+    for comp, tag in [("PAM", "PAM"), ("UPGMA+cut", "UPGMAcut")]:
+        dd = (w["R-UPGMA"] - w[comp]).groupby([w[k] for k in keys])
+        out[f"{tag}_mean_ari"] = w.groupby(keys)[comp].mean()
+        out[f"diff_vs_{tag}_mean"] = dd.mean()
+        out[f"better_than_{tag}_pct"] = dd.apply(lambda s: 100 * (s > .05).mean())
+        out[f"worse_than_{tag}_pct"] = dd.apply(lambda s: 100 * (s < -.05).mean())
+    out = out.reset_index()
+    order = {"structure": ["B3", "U4", "H3"], "separation": SEP, "corruption": CORR}
+    for k, v in order.items():
+        out[k] = pd.Categorical(out[k], v, ordered=True)
+    out = out.sort_values(keys)
+    out.round(3).to_csv(TAB / "S6_paired_by_condition.csv", index=False)
+    # where the losses against PAM fall
+    w["worse"] = (w["R-UPGMA"] - w["PAM"]) < -.05
+    ov = w.separation == "overlap"
+    st20 = (w.corruption == "structured") & (w.level == .2)
+    W = w[w.worse]
+    KEY["losses_vs_PAM"] = dict(
+        n_worse=int(len(W)), share_overlap=round(float((W.separation == "overlap").mean()), 3),
+        share_structured20_not_overlap=round(float(((W.corruption == "structured") & (W.level == .2)
+                                                    & (W.separation != "overlap")).mean()), 3),
+        rate_overlap=round(float(w[ov].worse.mean()), 3),
+        rate_structured20_not_overlap=round(float(w[st20 & ~ov].worse.mean()), 3),
+        rate_other_not_overlap=round(float(w[~st20 & ~ov].worse.mean()), 3),
+        rate_by_structure_structured20_well={k: round(float(v), 3) for k, v in
+            w[st20 & (w.separation == "well")].groupby("structure").worse.mean().items()})
+
+
 def ablation_and_dev():
     order = ["R-UPGMA", "w/o Step 1 (triangle)", "w/o Step 2 (MADn bounds)", "w/o Step 3 (trimming)",
              "w/o Step 4 (cut)"]
@@ -202,6 +237,11 @@ def benchmarks():
     top = m.max(axis=1)
     KEY["bench_best_or_tied"] = {k: int((m[k] >= top - .01).sum()) for k in MAIN}
     KEY["bench_cells"] = int(len(m))
+    is_fcps = m.index.get_level_values("dataset").isin(FCPS)
+    for grp, sel in [("FCPS", is_fcps), ("real", ~is_fcps)]:
+        mm_, tt_ = m[sel], top[sel]
+        KEY[f"bench_best_or_tied_{grp}"] = {k: int((mm_[k] >= tt_ - .01).sum()) for k in MAIN}
+        KEY[f"bench_cells_{grp}"] = int(sel.sum())
     dpam = m["R-UPGMA"] - m["PAM"]
     KEY["bench_vs_PAM"] = dict(min=round(float(dpam.min()), 2), max=round(float(dpam.max()), 2),
                                better=int((dpam > .05).sum()), worse=int((dpam < -.05).sum()))
@@ -266,6 +306,7 @@ if __name__ == "__main__":
     simulation()
     ablation_and_dev()
     benchmarks()
+    paired_by_condition()
     null()
     timing()
     (OUT / "key_numbers.json").write_text(json.dumps(KEY, indent=1, default=float))
