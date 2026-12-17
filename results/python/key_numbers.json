@@ -396,6 +396,28 @@
   "HDBSCAN": 15
  },
  "bench_cells": 60,
+ "bench_best_or_tied_FCPS": {
+  "R-UPGMA": 24,
+  "W-UPGMA": 8,
+  "UPGMA": 8,
+  "UPGMA+cut": 12,
+  "Complete": 2,
+  "Complete+cut": 3,
+  "PAM": 9,
+  "HDBSCAN": 13
+ },
+ "bench_cells_FCPS": 36,
+ "bench_best_or_tied_real": {
+  "R-UPGMA": 15,
+  "W-UPGMA": 0,
+  "UPGMA": 0,
+  "UPGMA+cut": 7,
+  "Complete": 1,
+  "Complete+cut": 1,
+  "PAM": 4,
+  "HDBSCAN": 2
+ },
+ "bench_cells_real": 24,
  "bench_vs_PAM": {
   "min": -0.08,
   "max": 0.66,
@@ -889,6 +911,19 @@
   "WingNut|salt_pepper10|Complete+cut": 0.0,
   "WingNut|salt_pepper10|PAM": 0.5,
   "WingNut|salt_pepper10|HDBSCAN": -0.0
+ },
+ "losses_vs_PAM": {
+  "n_worse": 2533,
+  "share_overlap": 0.569,
+  "share_structured20_not_overlap": 0.111,
+  "rate_overlap": 0.253,
+  "rate_structured20_not_overlap": 0.47,
+  "rate_other_not_overlap": 0.075,
+  "rate_by_structure_structured20_well": {
+   "B3": 0.49,
+   "H3": 0.95,
+   "U4": 0.0
+  }
  },
  "null": {
   "B3-well (control)|clean": {
