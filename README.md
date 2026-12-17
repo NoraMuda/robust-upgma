@@ -106,7 +106,7 @@ results/R/               the same from the R implementation
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff). Please cite the paper if you use this code.
+See [`CITATION.cff`](Muda, N. (in press). Robust Unweighted Pair Group Method with Arithmetic Mean Clustering for Corrupted Dissimilarities Using Triangle-Inequality Repair and Median Absolute Deviation Bounds. Scientific Reports). Please cite the paper if you use this code.
 
 ## Licence
 
